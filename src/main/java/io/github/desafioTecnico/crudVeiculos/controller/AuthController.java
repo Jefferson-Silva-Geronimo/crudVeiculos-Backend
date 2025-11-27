@@ -1,0 +1,35 @@
+package io.github.desafioTecnico.crudVeiculos.controller;
+
+import io.github.desafioTecnico.crudVeiculos.dto.LoginRequest;
+import io.github.desafioTecnico.crudVeiculos.dto.RegisterDTO;
+import io.github.desafioTecnico.crudVeiculos.service.AuthenticationService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.Map;
+
+@RestController
+@RequestMapping("/auth")
+public class AuthController {
+    private final AuthenticationService auth;
+
+    public AuthController(AuthenticationService auth){
+        this.auth = auth;
+    }
+    @PostMapping("/register")
+    public ResponseEntity<Map<String, String>> register(@Valid @RequestBody RegisterDTO request){
+        String token = auth.register(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("token", token));
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<Map<String, String>> login(@Valid @RequestBody LoginRequest request){
+        String token = auth.login(request);
+        return ResponseEntity.ok(Map.of("token", token));
+    }
+}

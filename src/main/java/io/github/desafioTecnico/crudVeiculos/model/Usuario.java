@@ -3,6 +3,8 @@ package io.github.desafioTecnico.crudVeiculos.model;
 import io.github.desafioTecnico.crudVeiculos.enums.Role;
 import jakarta.persistence.*;
 
+@Entity
+@Table(name = "usuarios")
 public class Usuario {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
