@@ -1,6 +1,8 @@
 package io.github.desafioTecnico.crudVeiculos.model;
 
+import io.github.desafioTecnico.crudVeiculos.enums.StatusVenda;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
 
 @Entity
 @Table(name = "veiculos")
@@ -13,13 +15,16 @@ public class Veiculo {
     private int ano;
     private String placa;
     private Double preco;
+    @Enumerated(EnumType.STRING)
+    private StatusVenda status;
 
-    public Veiculo(String marca, String modelo, int ano, String placa, Double preco){
+    public Veiculo(String marca, String modelo, int ano, String placa, Double preco, StatusVenda status){
         this.marca = marca;
         this.modelo = modelo;
         this.ano = ano;
         this.placa = placa;
         this.preco = preco;
+        this.status = status;
     }
     public Veiculo(){}
 
@@ -55,5 +60,11 @@ public class Veiculo {
     }
     public Double getPreco(){
         return this.preco;
+    }
+    public void setStatusVenda(StatusVenda status){
+        this.status = status;
+    }
+    public StatusVenda getStatusVenda(){
+        return this.status;
     }
 }

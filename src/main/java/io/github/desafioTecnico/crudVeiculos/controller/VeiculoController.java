@@ -6,6 +6,7 @@ import io.github.desafioTecnico.crudVeiculos.service.VeiculoService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -18,12 +19,14 @@ public class VeiculoController {
     private VeiculoService service;
 
     @PostMapping()
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<VeiculoResponseDTO> save(@RequestBody VeiculoRequestDTO request){
         VeiculoResponseDTO response = service.save(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<VeiculoResponseDTO> update(@PathVariable Long id, @RequestBody VeiculoRequestDTO request){
         VeiculoResponseDTO response = service.update(id, request);
         return ResponseEntity.ok(response);
@@ -42,6 +45,7 @@ public class VeiculoController {
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> deleteById(@PathVariable Long id){
         service.deleteById(id);
         return ResponseEntity.noContent().build();

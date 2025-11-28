@@ -2,15 +2,16 @@ package io.github.desafioTecnico.crudVeiculos.controller;
 
 import io.github.desafioTecnico.crudVeiculos.dto.LoginRequest;
 import io.github.desafioTecnico.crudVeiculos.dto.RegisterDTO;
+import io.github.desafioTecnico.crudVeiculos.dto.UsuarioResponseDTO;
+import io.github.desafioTecnico.crudVeiculos.model.Usuario;
 import io.github.desafioTecnico.crudVeiculos.service.AuthenticationService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -21,6 +22,7 @@ public class AuthController {
     public AuthController(AuthenticationService auth){
         this.auth = auth;
     }
+
     @PostMapping("/register")
     public ResponseEntity<Map<String, String>> register(@Valid @RequestBody RegisterDTO request){
         String token = auth.register(request);
@@ -31,5 +33,25 @@ public class AuthController {
     public ResponseEntity<Map<String, String>> login(@Valid @RequestBody LoginRequest request){
         String token = auth.login(request);
         return ResponseEntity.ok(Map.of("token", token));
+    }
+
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Void> deleteUser(@PathVariable Long id){
+        auth.delete(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping()
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<List<UsuarioResponseDTO>> getAll(){
+        List<UsuarioResponseDTO> usuarios = auth.listarUsers();
+        return ResponseEntity.ok(usuarios);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<UsuarioResponseDTO> getUser(@PathVariable Long id){
+        UsuarioResponseDTO usuario = auth.getUser(id);
+        return ResponseEntity.ok(usuario);
     }
 }

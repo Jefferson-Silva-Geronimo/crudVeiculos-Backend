@@ -2,6 +2,7 @@ package io.github.desafioTecnico.crudVeiculos.service;
 
 import io.github.desafioTecnico.crudVeiculos.dto.VeiculoRequestDTO;
 import io.github.desafioTecnico.crudVeiculos.dto.VeiculoResponseDTO;
+import io.github.desafioTecnico.crudVeiculos.enums.StatusVenda;
 import io.github.desafioTecnico.crudVeiculos.exceptions.ResourceNotFoundException;
 import io.github.desafioTecnico.crudVeiculos.model.Veiculo;
 import io.github.desafioTecnico.crudVeiculos.repository.VeiculoRepository;
@@ -22,10 +23,11 @@ public class VeiculoService {
         veiculo.setAno(dto.ano());
         veiculo.setPlaca(dto.placa());
         veiculo.setPreco(dto.preco());
+        veiculo.setStatusVenda(dto.status());
 
         repository.save(veiculo);
 
-        return new VeiculoResponseDTO(veiculo.getId(), veiculo.getMarca(), veiculo.getModelo(), veiculo.getAno(), veiculo.getPlaca(), veiculo.getPreco());
+        return new VeiculoResponseDTO(veiculo.getId(), veiculo.getMarca(), veiculo.getModelo(), veiculo.getAno(), veiculo.getPlaca(), veiculo.getPreco(), veiculo.getStatusVenda());
     }
 
     public VeiculoResponseDTO update(Long id, VeiculoRequestDTO dto){
@@ -35,15 +37,16 @@ public class VeiculoService {
         veiculo.setAno(dto.ano());
         veiculo.setPlaca(dto.placa());
         veiculo.setPreco(dto.preco());
+        veiculo.setStatusVenda(dto.status());
 
         repository.save(veiculo);
 
-        return new VeiculoResponseDTO(veiculo.getId(), veiculo.getMarca(), veiculo.getModelo(), veiculo.getAno(), veiculo.getPlaca(), veiculo.getPreco());
+        return new VeiculoResponseDTO(veiculo.getId(), veiculo.getMarca(), veiculo.getModelo(), veiculo.getAno(), veiculo.getPlaca(), veiculo.getPreco(), veiculo.getStatusVenda());
     }
 
     public VeiculoResponseDTO getById(Long id){
         Veiculo veiculo = repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Veiculo com o ID " + id + " não encontrado."));
-        return new VeiculoResponseDTO(veiculo.getId(), veiculo.getMarca(), veiculo.getModelo(), veiculo.getAno(), veiculo.getPlaca(), veiculo.getPreco());
+        return new VeiculoResponseDTO(veiculo.getId(), veiculo.getMarca(), veiculo.getModelo(), veiculo.getAno(), veiculo.getPlaca(), veiculo.getPreco(), veiculo.getStatusVenda());
     }
 
     public List<VeiculoResponseDTO> getAll(){
@@ -54,7 +57,8 @@ public class VeiculoService {
                         v.getModelo(),
                         v.getAno(),
                         v.getPlaca(),
-                        v.getPreco()
+                        v.getPreco(),
+                        v.getStatusVenda()
                 ))
                 .toList();
     }
@@ -63,6 +67,8 @@ public class VeiculoService {
         if(!(repository.existsById(id))){
             throw new ResourceNotFoundException("Veiculo com o ID " + id + " não encontrado.");
         }
-        repository.deleteById(id);
+        Veiculo veiculo = repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Veiculo não encontrado."));
+        veiculo.setStatusVenda(StatusVenda.VENDIDO);
+        repository.save(veiculo);
     }
 }
