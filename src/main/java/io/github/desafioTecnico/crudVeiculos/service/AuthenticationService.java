@@ -1,6 +1,7 @@
 package io.github.desafioTecnico.crudVeiculos.service;
 
 import io.github.desafioTecnico.crudVeiculos.dto.LoginRequest;
+import io.github.desafioTecnico.crudVeiculos.dto.LoginResponseDTO;
 import io.github.desafioTecnico.crudVeiculos.dto.RegisterDTO;
 import io.github.desafioTecnico.crudVeiculos.dto.UsuarioResponseDTO;
 import io.github.desafioTecnico.crudVeiculos.enums.Role;
@@ -60,13 +61,18 @@ public class AuthenticationService {
         return jwtService.generateToken(usuario);
     }
 
-    public String login(LoginRequest request){
+    public LoginResponseDTO login(LoginRequest request){
         Usuario usuario = repository.findByEmail(request.email()).orElseThrow(() -> new RuntimeException("Credenciais Inválidas"));
         if(!encoder.matches(request.senha(), usuario.getSenha())){
             throw new RuntimeException("Credenciais Inválidas");
         }
-
-        return jwtService.generateToken(usuario);
+        String token = jwtService.generateToken(usuario);
+        if(usuario.getRole().name().equals("ROLE_ADMIN")){
+            return new LoginResponseDTO(token, usuario.getRole().name(), usuario.getId(), usuario.getEmail());
+        }else{
+            Cliente cliente = clienteRepository.findByUsuarioId(usuario.getId()).orElseThrow(() -> new ResourceNotFoundException("Cliente não encontrado no login."));
+            return new LoginResponseDTO(token, usuario.getRole().name(), cliente.getId(), usuario.getEmail());
+        }
     }
 
     public void delete(Long id){

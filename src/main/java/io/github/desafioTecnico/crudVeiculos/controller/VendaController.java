@@ -18,6 +18,7 @@ public class VendaController {
     private VendasService service;
 
     @PostMapping
+    @PreAuthorize("hasAnyRole('CLIENTE','ADMIN')")
     public ResponseEntity<VendaResponseDTO> criarVenda(@RequestBody VendaRequestDTO request){
         VendaResponseDTO response = service.registrarVenda(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);

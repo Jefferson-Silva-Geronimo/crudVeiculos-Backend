@@ -22,7 +22,7 @@ public class CustomUserDetailsService implements UserDetailsService {
         return org.springframework.security.core.userdetails.User.builder()
                 .username(usuario.getEmail())
                 .password(usuario.getSenha())
-                .roles(usuario.getRole().name().replace("ROLE_", ""))
+                .authorities(usuario.getRole().name())
                 .disabled(!usuario.isAtivo())
                 .build();
     }

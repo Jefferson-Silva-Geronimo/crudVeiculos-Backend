@@ -1,6 +1,7 @@
 package io.github.desafioTecnico.crudVeiculos.controller;
 
 import io.github.desafioTecnico.crudVeiculos.dto.LoginRequest;
+import io.github.desafioTecnico.crudVeiculos.dto.LoginResponseDTO;
 import io.github.desafioTecnico.crudVeiculos.dto.RegisterDTO;
 import io.github.desafioTecnico.crudVeiculos.dto.UsuarioResponseDTO;
 import io.github.desafioTecnico.crudVeiculos.model.Usuario;
@@ -30,9 +31,9 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<Map<String, String>> login(@Valid @RequestBody LoginRequest request){
-        String token = auth.login(request);
-        return ResponseEntity.ok(Map.of("token", token));
+    public ResponseEntity<LoginResponseDTO> login(@Valid @RequestBody LoginRequest request){
+        LoginResponseDTO response = auth.login(request);
+        return ResponseEntity.ok(response);
     }
 
     @DeleteMapping("/{id}")
